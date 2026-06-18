@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BigQuery Release Notes | Google Cloud</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="icon" type="image/png" href="https://img.icons8.com/color/48/google-cloud.png">
+</head>
+<body>
+
+    <!-- Google Cloud Style Top Bar -->
+    <header class="g-header">
+        <div class="g-header-left">
+            <img class="g-logo" src="https://img.icons8.com/color/48/google-cloud.png" alt="Google Cloud Logo">
+            <span class="g-product-title">Google Cloud &gt; <strong>BigQuery</strong></span>
+        </div>
+        <div class="g-header-right">
+            <div class="meta-item" style="font-size: 0.75rem; color: #5f6368; display: flex; align-items: center; gap: 8px;">
+                <span class="pulse-dot"></span>
+                <span id="update-time-text">Checking...</span>
+            </div>
+            <button class="btn btn-secondary" id="refresh-btn" style="padding: 4px 10px; font-size: 0.75rem; border-radius: 4px; display: inline-flex; align-items: center; gap: 6px;">
+                <svg class="spinner" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l.56-.56"/>
+                </svg>
+                <span class="btn-text">Refresh Feed</span>
+            </button>
+        </div>
+    </header>
+
+    <div class="g-layout">
+        <!-- Google Documentation Style Left Sidebar -->
+        <nav class="g-sidebar">
+            <h3 class="sidebar-section-title">BigQuery Documentation</h3>
+            <ul class="nav-list" id="type-filters">
+                <li class="nav-item active" data-type="all">All Release Notes</li>
+                <li class="nav-item" data-type="feature">Features</li>
+                <li class="nav-item" data-type="announcement">Announcements</li>
+                <li class="nav-item" data-type="breaking">Breaking Changes</li>
+                <li class="nav-item" data-type="change">Minor Changes</li>
+                <li class="nav-item" data-type="issue">Known Issues</li>
+            </ul>
+        </nav>
+
+        <!-- Document Main Column -->
+        <div class="g-content-wrapper">
+            <!-- Breadcrumbs -->
+            <div class="doc-breadcrumbs">
+                <a href="#">Documentation</a> &gt; <a href="#">BigQuery</a> &gt; <a href="#">Resources</a> &gt; <a href="#">Release Notes</a>
+            </div>
+
+            <!-- Page Title -->
+            <h1 class="doc-title">Release notes</h1>
+            <p class="doc-description">
+                This page documents production updates, features, and changes to BigQuery. You can search the records or filter by change type, and select entries to share on 𝕏.
+            </p>
+
+            <!-- Google Style Inline Search Bar -->
+            <div class="search-widget">
+                <div class="search-box-google">
+                    <svg class="search-icon-g" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+                    </svg>
+                    <input type="text" class="search-input-g" id="search-input" placeholder="Filter release notes...">
+                </div>
+            </div>
+
+            <!-- Release Notes List -->
+            <main class="releases-list" id="feed-container">
+                <!-- Loading shimmers -->
+                <div class="shimmer-card"></div>
+                <div class="shimmer-card"></div>
+                <div class="shimmer-card"></div>
+            </main>
+
+            <!-- Pagination Show More Button -->
+            <div id="pagination-container" style="text-align: left; margin-top: 24px; display: none;">
+                <button class="btn" id="show-more-btn">Show older updates</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bottom Actions Panel (Composer) -->
+    <div class="action-panel" id="action-panel">
+        <div class="panel-content">
+            <!-- Close Panel Drawer Button -->
+            <button class="close-panel-btn" id="close-panel-btn" title="Deselect update">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <line x1="18" y1="6" x2="6" y2="18"></line>
+                    <line x1="6" y1="6" x2="18" y2="18"></line>
+                </svg>
+            </button>
+            
+            <div class="tweet-composer">
+                <textarea class="tweet-textarea" id="tweet-textarea" placeholder="Compose sharing text..."></textarea>
+                <div class="char-counter" id="char-counter">0 / 280</div>
+            </div>
+            
+            <div class="panel-actions">
+                <button class="btn btn-primary" id="tweet-btn">
+                    <svg width="12" height="12" fill="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/>
+                    </svg>
+                    <span>Tweet on 𝕏</span>
+                </button>
+                <button class="btn" id="copy-btn">
+                    <svg width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3"></path>
+                    </svg>
+                    <span>Copy Text</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div class="toast" id="toast">Text copied to clipboard!</div>
+
+    <!-- JavaScript Logic -->
+    <script>
+        // Global state variables
+        let allReleases = [];
+        let selectedReleaseId = null;
+        let activeTypeFilter = 'all';
+        let searchQuery = '';
+        
+        // Pagination state
+        let visibleCount = 10;
+        const pageIncrement = 10;
+
+        // DOM elements
+        const feedContainer = document.getElementById('feed-container');
+        const refreshBtn = document.getElementById('refresh-btn');
+        const searchInput = document.getElementById('search-input');
+        const typeFilters = document.getElementById('type-filters');
+        const updateTimeText = document.getElementById('update-time-text');
+        const actionPanel = document.getElementById('action-panel');
+        const tweetTextarea = document.getElementById('tweet-textarea');
+        const charCounter = document.getElementById('char-counter');
+        const tweetBtn = document.getElementById('tweet-btn');
+        const copyBtn = document.getElementById('copy-btn');
+        const toast = document.getElementById('toast');
+        const paginationContainer = document.getElementById('pagination-container');
+        const showMoreBtn = document.getElementById('show-more-btn');
+        const closePanelBtn = document.getElementById('close-panel-btn');
+
+        // Initial load
+        window.addEventListener('DOMContentLoaded', () => {
+            fetchReleases(false);
+            setupEventListeners();
+        });
+
+        function setupEventListeners() {
+            // Refresh button
+            refreshBtn.addEventListener('click', () => {
+                fetchReleases(true);
+            });
+
+            // Search input filter
+            searchInput.addEventListener('input', (e) => {
+                searchQuery = e.target.value.toLowerCase();
+                visibleCount = pageIncrement; // Reset pagination
+                renderReleases();
+            });
+
+            // Filter selection in the left sidebar
+            typeFilters.addEventListener('click', (e) => {
+                const targetItem = e.target.closest('.nav-item');
+                if (targetItem) {
+                    document.querySelectorAll('.nav-item').forEach(b => b.classList.remove('active'));
+                    targetItem.classList.add('active');
+                    
+                    activeTypeFilter = targetItem.dataset.type;
+                    visibleCount = pageIncrement; // Reset pagination
+                    renderReleases();
+                }
+            });
+
+            // Composer adjustments
+            tweetTextarea.addEventListener('input', () => {
+                updateCharCounter();
+                adjustTextareaHeight();
+            });
+
+            // Tweet execution
+            tweetBtn.addEventListener('click', () => {
+                const text = tweetTextarea.value;
+                if (!text) return;
+                const tweetUrl = `https://twitter.com/intent/tweet?text=${encodeURIComponent(text)}`;
+                window.open(tweetUrl, '_blank');
+            });
+
+            // Copy execution
+            copyBtn.addEventListener('click', () => {
+                const text = tweetTextarea.value;
+                if (!text) return;
+                navigator.clipboard.writeText(text).then(() => {
+                    showToast("Copied to clipboard!");
+                }).catch(err => {
+                    const tempTextArea = document.createElement("textarea");
+                    tempTextArea.value = text;
+                    document.body.appendChild(tempTextArea);
+                    tempTextArea.select();
+                    try {
+                        document.execCommand("copy");
+                        showToast("Copied to clipboard!");
+                    } catch (e) {
+                        showToast("Failed to copy text");
+                    }
+                    document.body.removeChild(tempTextArea);
+                });
+            });
+
+            // Show More pagination button
+            showMoreBtn.addEventListener('click', () => {
+                visibleCount += pageIncrement;
+                renderReleases();
+            });
+
+            // Close Action Panel
+            closePanelBtn.addEventListener('click', () => {
+                deselectAll();
+            });
+        }
+
+        // Auto-resize composer textarea height
+        function adjustTextareaHeight() {
+            tweetTextarea.style.height = 'auto';
+            const newHeight = Math.min(tweetTextarea.scrollHeight, 110);
+            tweetTextarea.style.height = newHeight + 'px';
+        }
+
+        // Deselect current active item
+        function deselectAll() {
+            selectedReleaseId = null;
+            actionPanel.classList.remove('show');
+            document.querySelectorAll('.release-item').forEach(card => card.classList.remove('selected'));
+        }
+
+        // Fetch release notes from backend
+        async function fetchReleases(forceRefresh = false) {
+            refreshBtn.classList.add('refreshing');
+            refreshBtn.disabled = true;
+
+            if (allReleases.length === 0) {
+                feedContainer.innerHTML = `
+                    <div class="shimmer-card"></div>
+                    <div class="shimmer-card"></div>
+                    <div class="shimmer-card"></div>
+                `;
+                paginationContainer.style.display = 'none';
+            }
+
+            try {
+                const response = await fetch(`/api/releases${forceRefresh ? '?refresh=true' : ''}`);
+                const data = await response.json();
+                
+                if (data.status === 'success') {
+                    allReleases = data.releases;
+                    updateTimeText.textContent = `Last updated: ${data.last_updated}`;
+                    renderReleases();
+                } else {
+                    feedContainer.innerHTML = `
+                        <div class="empty-state">
+                            <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path>
+                            </svg>
+                            <h3>Failed to fetch releases</h3>
+                            <p>${data.message || 'Unknown error occurred while fetching updates.'}</p>
+                            <button class="btn btn-primary" onclick="fetchReleases(true)">Try Again</button>
+                        </div>
+                    `;
+                    paginationContainer.style.display = 'none';
+                }
+            } catch (error) {
+                console.error("Error fetching releases:", error);
+                feedContainer.innerHTML = `
+                    <div class="empty-state">
+                        <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path>
+                        </svg>
+                        <h3>Server Connection Error</h3>
+                        <p>Could not retrieve release notes from backend. Please verify the server is active.</p>
+                    </div>
+                `;
+                paginationContainer.style.display = 'none';
+            } finally {
+                refreshBtn.classList.remove('refreshing');
+                refreshBtn.disabled = false;
+            }
+        }
+
+        // Render release notes with group aggregation by Date
+        function renderReleases() {
+            const filteredReleases = allReleases.filter(release => {
+                const matchesType = activeTypeFilter === 'all' || release.type.toLowerCase() === activeTypeFilter;
+                const matchesSearch = searchQuery === '' || 
+                                     release.date.toLowerCase().includes(searchQuery) ||
+                                     release.type.toLowerCase().includes(searchQuery) ||
+                                     release.full_text.toLowerCase().includes(searchQuery);
+                return matchesType && matchesSearch;
+            });
+
+            if (filteredReleases.length === 0) {
+                feedContainer.innerHTML = `
+                    <div class="empty-state">
+                        <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+                        </svg>
+                        <h3>No matching release notes</h3>
+                        <p>Try clearing your keyword query or switching documentation categories.</p>
+                    </div>
+                `;
+                paginationContainer.style.display = 'none';
+                return;
+            }
+
+            // Paginated slice
+            const paginatedReleases = filteredReleases.slice(0, visibleCount);
+
+            // Group releases by Date
+            const groups = {};
+            paginatedReleases.forEach(release => {
+                if (!groups[release.date]) {
+                    groups[release.date] = [];
+                }
+                groups[release.date].push(release);
+            });
+
+            feedContainer.innerHTML = '';
+            
+            // Build date groups
+            Object.keys(groups).forEach(date => {
+                const groupDiv = document.createElement('div');
+                groupDiv.className = 'date-group';
+                
+                let htmlStr = `<h2 class="date-header">${date}</h2>`;
+                
+                groups[date].forEach(release => {
+                    const isSelected = selectedReleaseId === release.id;
+                    const stageBadgeClass = `badge-${release.type.toLowerCase()}`;
+                    
+                    htmlStr += `
+                        <div class="release-item ${isSelected ? 'selected' : ''}" data-id="${release.id}">
+                            <div class="release-item-header">
+                                <span class="stage-badge ${stageBadgeClass}">${release.type}</span>
+                                <div class="select-indicator">
+                                    <span>Select to share</span>
+                                    <div class="g-checkbox">
+                                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3">
+                                            <polyline points="20 6 9 17 4 12"></polyline>
+                                        </svg>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="release-body font-safe">
+                                ${release.html}
+                            </div>
+                            <div class="release-item-footer">
+                                <button class="g-share-btn" onclick="directTweet(event, '${release.id}')">
+                                    <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                                        <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/>
+                                    </svg>
+                                    <span>Share</span>
+                                </button>
+                            </div>
+                        </div>
+                    `;
+                });
+                
+                groupDiv.innerHTML = htmlStr;
+                
+                // Add event listeners on each item in the group
+                groupDiv.querySelectorAll('.release-item').forEach(item => {
+                    item.addEventListener('click', (e) => {
+                        if (e.target.closest('.g-share-btn') || e.target.closest('a')) {
+                            return;
+                        }
+                        toggleSelectRelease(item.dataset.id);
+                    });
+                });
+                
+                feedContainer.appendChild(groupDiv);
+            });
+
+            // Toggle pagination button visibility
+            if (filteredReleases.length > visibleCount) {
+                paginationContainer.style.display = 'block';
+            } else {
+                paginationContainer.style.display = 'none';
+            }
+        }
+
+        // Toggle card selection state
+        function toggleSelectRelease(releaseId) {
+            if (selectedReleaseId === releaseId) {
+                deselectAll();
+            } else {
+                selectedReleaseId = releaseId;
+                document.querySelectorAll('.release-item').forEach(card => {
+                    card.classList.toggle('selected', card.dataset.id === releaseId);
+                });
+                
+                const release = allReleases.find(r => r.id === releaseId);
+                if (release) {
+                    fillComposer(release);
+                    actionPanel.classList.add('show');
+                    adjustTextareaHeight();
+                }
+            }
+        }
+
+        // Pre-fill composer
+        function fillComposer(release) {
+            const cleanText = release.full_text;
+            const link = release.link;
+            
+            const prefix = `📢 BigQuery ${release.type} (${release.date}):\n`;
+            const suffix = `\n\n🔗 Read more: ${link}\n#BigQuery #GoogleCloud`;
+            
+            const maxTotalLength = 280;
+            const availableLength = maxTotalLength - prefix.length - suffix.length;
+            
+            let bodyText = cleanText;
+            if (bodyText.length > availableLength) {
+                bodyText = bodyText.substring(0, availableLength - 3) + "...";
+            }
+            
+            tweetTextarea.value = `${prefix}${bodyText}${suffix}`;
+            updateCharCounter();
+        }
+
+        // Direct Share (Fast tweeting)
+        function directTweet(event, releaseId) {
+            event.stopPropagation();
+            const release = allReleases.find(r => r.id === releaseId);
+            if (!release) return;
+
+            const prefix = `📢 BigQuery ${release.type} (${release.date}):\n`;
+            const suffix = `\n\n🔗 Read more: ${release.link}\n#BigQuery #GoogleCloud`;
+            const availableLength = 280 - prefix.length - suffix.length;
+            let bodyText = release.full_text;
+            if (bodyText.length > availableLength) {
+                bodyText = bodyText.substring(0, availableLength - 3) + "...";
+            }
+            
+            const tweetText = `${prefix}${bodyText}${suffix}`;
+            const tweetUrl = `https://twitter.com/intent/tweet?text=${encodeURIComponent(tweetText)}`;
+            window.open(tweetUrl, '_blank');
+        }
+
+        // Character counter update
+        function updateCharCounter() {
+            const len = tweetTextarea.value.length;
+            charCounter.textContent = `${len} / 280`;
+            
+            charCounter.classList.remove('warning', 'danger');
+            if (len > 280) {
+                charCounter.classList.add('danger');
+                tweetBtn.disabled = true;
+            } else if (len > 250) {
+                charCounter.classList.add('warning');
+                tweetBtn.disabled = false;
+            } else {
+                tweetBtn.disabled = false;
+            }
+        }
+
+        // Toast alert display
+        function showToast(message) {
+            toast.textContent = message;
+            toast.classList.add('show');
+            setTimeout(() => {
+                toast.classList.remove('show');
+            }, 3000);
+        }
+    </script>
+</body>
+</html>

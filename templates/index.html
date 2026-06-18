@@ -262,6 +262,24 @@
             closePanelBtn.addEventListener('click', () => {
                 deselectAll();
             });
+
+            // Reset filters click handler (Empty state action)
+            feedContainer.addEventListener('click', (e) => {
+                const resetBtn = e.target.closest('#reset-filters-btn');
+                if (resetBtn) {
+                    searchInput.value = '';
+                    searchQuery = '';
+                    activeTypeFilter = 'all';
+                    
+                    document.querySelectorAll('.nav-item').forEach(b => b.classList.remove('active'));
+                    const allBadge = document.querySelector('.nav-item[data-type="all"]');
+                    if (allBadge) allBadge.classList.add('active');
+                    
+                    visibleCount = pageIncrement;
+                    renderReleases();
+                    showToast("Filters and search cleared");
+                }
+            });
         }
 
         // Apply visual updates on Theme toggler interface
@@ -359,8 +377,37 @@
             });
         }
 
+        // Safely highlights search keywords inside text nodes of an HTML block
+        function highlightText(htmlContent, query) {
+            if (!query) return htmlContent;
+            
+            // Escape special regex characters
+            const escapedQuery = query.replace(/[-\/\\^$*+?.()|[\]{}]/g, '\\$&');
+            const regex = new RegExp(`(${escapedQuery})`, 'gi');
+            
+            // Render content to temporary element for traversal
+            const tempDiv = document.createElement('div');
+            tempDiv.innerHTML = htmlContent;
+            
+            const highlightNode = (node) => {
+                if (node.nodeType === 3) { // Text Node
+                    const text = node.nodeValue;
+                    if (regex.test(text)) {
+                        const span = document.createElement('span');
+                        span.innerHTML = text.replace(regex, '<mark>$1</mark>');
+                        node.parentNode.replaceChild(span, node);
+                    }
+                } else if (node.nodeType === 1 && node.childNodes && !['SCRIPT', 'STYLE', 'CODE'].includes(node.tagName)) {
+                    // Recurse children, ignoring code blocks, scripts, and stylesheets
+                    Array.from(node.childNodes).forEach(highlightNode);
+                }
+            };
+            
+            Array.from(tempDiv.childNodes).forEach(highlightNode);
+            return tempDiv.innerHTML;
+        }
+
         // Render release notes with group aggregation by Date
-        // (Uses local storage theme checks to style updates list dynamically)
         function renderReleases() {
             const filteredReleases = getFilteredReleases();
 
@@ -372,6 +419,7 @@
                         </svg>
                         <h3>No matching release notes</h3>
                         <p>Try clearing your keyword query or switching documentation categories.</p>
+                        <button class="btn btn-primary" id="reset-filters-btn" style="margin-top: 12px;">Reset search & filters</button>
                     </div>
                 `;
                 paginationContainer.style.display = 'none';
@@ -403,6 +451,9 @@
                     const isSelected = selectedReleaseId === release.id;
                     const stageBadgeClass = `badge-${release.type.toLowerCase()}`;
                     
+                    // Highlight search query dynamically in HTML content
+                    const highlightedHtml = highlightText(release.html, searchQuery);
+                    
                     htmlStr += `
                         <div class="release-item ${isSelected ? 'selected' : ''}" data-id="${release.id}">
                             <div class="release-item-header">
@@ -417,7 +468,7 @@
                                 </div>
                             </div>
                             <div class="release-body font-safe">
-                                ${release.html}
+                                ${highlightedHtml}
                             </div>
                             <div class="release-item-footer" style="display: flex; gap: 16px; justify-content: flex-end;">
                                 <button class="g-share-btn" onclick="copyReleaseText(event, '${release.id}')" title="Copy plain text to clipboard">

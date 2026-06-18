@@ -359,6 +359,17 @@ body.dark-mode .badge-update { background-color: rgba(241, 243, 244, 0.1); color
     font-size: 0.85em;
 }
 
+mark {
+    background-color: #fef7e0; /* light yellow matching Google's style */
+    color: #b06000;            /* amber-brown text */
+    padding: 0 2px;
+    border-radius: 2px;
+}
+body.dark-mode mark {
+    background-color: rgba(251, 188, 5, 0.25);
+    color: #fdd663;
+}
+
 .release-body ul {
     margin-left: 20px;
     margin-bottom: 10px;
@@ -677,8 +688,43 @@ body.dark-mode .shimmer-card {
 
 /* --- Responsive Adjustments --- */
 @media (max-width: 900px) {
+    .g-layout {
+        flex-direction: column;
+    }
+
     .g-sidebar {
+        position: relative;
+        top: 0;
+        width: 100%;
+        height: auto;
+        border-right: none;
+        border-bottom: 1px solid var(--border-color);
+        padding: 12px 16px;
+        z-index: auto;
+    }
+
+    .sidebar-section-title {
         display: none;
+    }
+
+    .nav-list {
+        flex-direction: row;
+        overflow-x: auto;
+        white-space: nowrap;
+        gap: 8px;
+        padding-bottom: 6px;
+    }
+
+    .nav-item {
+        border-left: none;
+        border-bottom: 2px solid transparent;
+        border-radius: 4px;
+        padding: 6px 12px;
+    }
+
+    .nav-item.active {
+        border-bottom-color: var(--google-blue);
+        border-left-color: transparent;
     }
     
     .g-content-wrapper {

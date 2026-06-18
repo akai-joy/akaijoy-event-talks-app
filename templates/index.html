@@ -32,6 +32,13 @@
                 </svg>
                 <span>Export CSV</span>
             </button>
+            <button class="btn btn-secondary" id="theme-toggle-btn" style="padding: 4px 10px; font-size: 0.75rem; border-radius: 4px; display: inline-flex; align-items: center; gap: 6px; margin-left: 8px;" title="Toggle Dark/Light Mode">
+                <svg id="theme-toggle-icon" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                    <path class="moon-path" d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"></path>
+                    <path class="sun-path" style="display:none;" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364-6.364l-.707.707M6.343 17.657l-.707.707m0-12.728l.707.707m12.728 12.728l.707-.707M12 8a4 4 0 100 8 4 4 0 000-8z"></path>
+                </svg>
+                <span id="theme-toggle-text">Dark</span>
+            </button>
         </div>
     </header>
 
@@ -139,6 +146,9 @@
         const feedContainer = document.getElementById('feed-container');
         const refreshBtn = document.getElementById('refresh-btn');
         const exportCsvBtn = document.getElementById('export-csv-btn');
+        const themeToggleBtn = document.getElementById('theme-toggle-btn');
+        const themeToggleIcon = document.getElementById('theme-toggle-icon');
+        const themeToggleText = document.getElementById('theme-toggle-text');
         const searchInput = document.getElementById('search-input');
         const typeFilters = document.getElementById('type-filters');
         const updateTimeText = document.getElementById('update-time-text');
@@ -151,6 +161,15 @@
         const paginationContainer = document.getElementById('pagination-container');
         const showMoreBtn = document.getElementById('show-more-btn');
         const closePanelBtn = document.getElementById('close-panel-btn');
+
+        // Initial Theme Configuration
+        const savedTheme = localStorage.getItem('theme') || 'light';
+        if (savedTheme === 'dark') {
+            document.body.classList.add('dark-mode');
+            setThemeUI('dark');
+        } else {
+            setThemeUI('light');
+        }
 
         // Initial load
         window.addEventListener('DOMContentLoaded', () => {
@@ -167,6 +186,15 @@
             // Export to CSV button
             exportCsvBtn.addEventListener('click', () => {
                 exportToCSV();
+            });
+
+            // Theme toggle button
+            themeToggleBtn.addEventListener('click', () => {
+                const isDark = document.body.classList.toggle('dark-mode');
+                const currentTheme = isDark ? 'dark' : 'light';
+                localStorage.setItem('theme', currentTheme);
+                setThemeUI(currentTheme);
+                showToast(`Switched to ${currentTheme} mode`);
             });
 
             // Search input filter
@@ -234,6 +262,22 @@
             closePanelBtn.addEventListener('click', () => {
                 deselectAll();
             });
+        }
+
+        // Apply visual updates on Theme toggler interface
+        function setThemeUI(theme) {
+            const moonPath = themeToggleIcon.querySelector('.moon-path');
+            const sunPath = themeToggleIcon.querySelector('.sun-path');
+            
+            if (theme === 'dark') {
+                moonPath.style.display = 'none';
+                sunPath.style.display = 'block';
+                themeToggleText.textContent = 'Light';
+            } else {
+                moonPath.style.display = 'block';
+                sunPath.style.display = 'none';
+                themeToggleText.textContent = 'Dark';
+            }
         }
 
         // Auto-resize composer textarea height
@@ -316,6 +360,7 @@
         }
 
         // Render release notes with group aggregation by Date
+        // (Uses local storage theme checks to style updates list dynamically)
         function renderReleases() {
             const filteredReleases = getFilteredReleases();
 

@@ -19,6 +19,21 @@
     --transition-google: all 0.15s ease-in-out;
 }
 
+/* Dark Mode Overrides */
+body.dark-mode {
+    --bg-main: #202124;         /* Google Dark background */
+    --bg-sidebar: #202124;
+    --bg-hover: #2d2e30;
+    --text-primary: #e8eaed;    /* Google Light gray */
+    --text-secondary: #9aa0a6;  /* Google Medium light gray */
+    --text-muted: #80868b;
+    --google-blue: #8ab4f8;     /* Google Light blue for dark theme */
+    --google-blue-hover: #aecbfa;
+    --google-blue-light: #303d4f; /* Muted blue background */
+    --border-color: #3c4043;
+    --code-bg: #2f3032;
+}
+
 * {
     margin: 0;
     padding: 0;
@@ -35,10 +50,24 @@ body {
     overflow-x: hidden;
 }
 
+/* Custom Scrollbar for Google Doc look */
+::-webkit-scrollbar {
+    width: 6px;
+}
+::-webkit-scrollbar-track {
+    background: var(--bg-main);
+}
+::-webkit-scrollbar-thumb {
+    background: var(--border-color);
+}
+::-webkit-scrollbar-thumb:hover {
+    background: var(--text-secondary);
+}
+
 /* --- Top Navigation Header Bar --- */
 .g-header {
     height: 48px;
-    background-color: #ffffff;
+    background-color: var(--bg-main);
     border-bottom: 1px solid var(--border-color);
     display: flex;
     align-items: center;
@@ -65,21 +94,21 @@ body {
 .g-product-title {
     font-size: 1.1rem;
     font-weight: 400;
-    color: #5f6368;
+    color: var(--text-secondary);
     display: flex;
     align-items: center;
     gap: 6px;
 }
 
 .g-product-title strong {
-    color: #202124;
+    color: var(--text-primary);
     font-weight: 500;
 }
 
 .g-header-right {
     display: flex;
     align-items: center;
-    gap: 16px;
+    gap: 8px;
 }
 
 /* --- App Main Layout --- */
@@ -219,7 +248,7 @@ body {
 }
 
 .release-item:hover {
-    background-color: #f8f9fa;
+    background-color: var(--bg-hover);
     border-left-color: var(--border-color);
 }
 
@@ -246,13 +275,20 @@ body {
     display: inline-block;
 }
 
-/* Real Google Cloud Status Colors */
+/* Google Cloud Status Colors - Muted for Dark Theme compatibility */
 .badge-feature { background-color: #e6f4ea; color: #137333; }
 .badge-announcement { background-color: #e8f0fe; color: #1a73e8; }
 .badge-breaking { background-color: #fce8e6; color: #c5221f; }
 .badge-change { background-color: #fef7e0; color: #b06000; }
 .badge-issue { background-color: #fce8e6; color: #c5221f; }
 .badge-update { background-color: #f1f3f4; color: #5f6368; }
+
+body.dark-mode .badge-feature { background-color: rgba(52, 168, 83, 0.15); color: #81c995; }
+body.dark-mode .badge-announcement { background-color: rgba(66, 133, 244, 0.15); color: #8ab4f8; }
+body.dark-mode .badge-breaking { background-color: rgba(234, 67, 53, 0.15); color: #f28b82; }
+body.dark-mode .badge-change { background-color: rgba(251, 188, 5, 0.15); color: #fdd663; }
+body.dark-mode .badge-issue { background-color: rgba(234, 67, 53, 0.15); color: #f28b82; }
+body.dark-mode .badge-update { background-color: rgba(241, 243, 244, 0.1); color: #bdc1c6; }
 
 .select-indicator {
     display: flex;
@@ -265,7 +301,7 @@ body {
 .g-checkbox {
     width: 16px;
     height: 16px;
-    border: 2px solid #5f6368;
+    border: 2px solid var(--text-secondary);
     border-radius: 2px;
     display: inline-flex;
     align-items: center;
@@ -316,7 +352,7 @@ body {
 
 .release-body code {
     background-color: var(--code-bg);
-    color: #202124;
+    color: var(--text-primary);
     padding: 2px 4px;
     border-radius: 3px;
     font-family: var(--font-mono);
@@ -364,7 +400,7 @@ body {
 /* --- Control Buttons (Google Style) --- */
 .btn {
     font-family: var(--font-sans);
-    background-color: #ffffff;
+    background-color: var(--bg-main);
     color: var(--google-blue);
     border: 1px solid var(--border-color);
     padding: 8px 16px;
@@ -380,13 +416,13 @@ body {
 }
 
 .btn:hover {
-    background-color: #f8f9fa;
-    border-color: #ccc;
+    background-color: var(--bg-hover);
+    border-color: var(--text-muted);
 }
 
 .btn-primary {
     background-color: var(--google-blue);
-    color: #ffffff;
+    color: var(--bg-main);
     border: 1px solid var(--google-blue);
 }
 
@@ -402,7 +438,7 @@ body {
 }
 
 .btn-secondary:hover {
-    background-color: rgba(60, 64, 67, 0.04);
+    background-color: var(--bg-hover);
     color: var(--text-primary);
 }
 
@@ -414,7 +450,7 @@ body {
 .search-box-google {
     display: flex;
     align-items: center;
-    background-color: #f1f3f4;
+    background-color: var(--bg-hover);
     border-radius: 8px;
     padding: 0 12px;
     width: 100%;
@@ -425,7 +461,7 @@ body {
 }
 
 .search-box-google:focus-within {
-    background-color: #ffffff;
+    background-color: var(--bg-main);
     border-color: var(--border-color);
     box-shadow: 0 1px 2px 0 rgba(60,64,67,.3), 0 1px 3px 1px rgba(60,64,67,.15);
 }
@@ -457,9 +493,9 @@ body {
     bottom: -350px;
     left: 0;
     width: 100%;
-    background-color: #ffffff;
+    background-color: var(--bg-main);
     border-top: 1px solid var(--border-color);
-    box-shadow: 0 -2px 10px 0 rgba(0,0,0,0.06);
+    box-shadow: 0 -2px 10px 0 rgba(0,0,0,0.1);
     transition: bottom 0.35s cubic-bezier(0.4, 0, 0.2, 1);
     z-index: 1000;
     padding: 20px 24px;
@@ -513,7 +549,7 @@ body {
     width: 100%;
     min-height: 54px;
     max-height: 110px;
-    background: #ffffff;
+    background: var(--bg-main);
     border: 1px solid var(--border-color);
     color: var(--text-primary);
     padding: 10px 12px 24px 12px;
@@ -604,6 +640,11 @@ body {
     border-radius: 4px;
     border: 1px solid var(--border-color);
     margin-bottom: 16px;
+}
+
+body.dark-mode .shimmer-card {
+    background: linear-gradient(90deg, #2d2e30 25%, #3c4043 50%, #2d2e30 75%);
+    background-size: 200% 100%;
 }
 
 @keyframes shimmer {

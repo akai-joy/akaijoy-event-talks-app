@@ -26,6 +26,12 @@
                 </svg>
                 <span class="btn-text">Refresh Feed</span>
             </button>
+            <button class="btn btn-secondary" id="export-csv-btn" style="padding: 4px 10px; font-size: 0.75rem; border-radius: 4px; display: inline-flex; align-items: center; gap: 6px; margin-left: 8px;" title="Export current filtered list to CSV">
+                <svg width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path>
+                </svg>
+                <span>Export CSV</span>
+            </button>
         </div>
     </header>
 
@@ -132,6 +138,7 @@
         // DOM elements
         const feedContainer = document.getElementById('feed-container');
         const refreshBtn = document.getElementById('refresh-btn');
+        const exportCsvBtn = document.getElementById('export-csv-btn');
         const searchInput = document.getElementById('search-input');
         const typeFilters = document.getElementById('type-filters');
         const updateTimeText = document.getElementById('update-time-text');
@@ -155,6 +162,11 @@
             // Refresh button
             refreshBtn.addEventListener('click', () => {
                 fetchReleases(true);
+            });
+
+            // Export to CSV button
+            exportCsvBtn.addEventListener('click', () => {
+                exportToCSV();
             });
 
             // Search input filter
@@ -291,9 +303,9 @@
             }
         }
 
-        // Render release notes with group aggregation by Date
-        function renderReleases() {
-            const filteredReleases = allReleases.filter(release => {
+        // Helper to retrieve filtered list of releases
+        function getFilteredReleases() {
+            return allReleases.filter(release => {
                 const matchesType = activeTypeFilter === 'all' || release.type.toLowerCase() === activeTypeFilter;
                 const matchesSearch = searchQuery === '' || 
                                      release.date.toLowerCase().includes(searchQuery) ||
@@ -301,6 +313,11 @@
                                      release.full_text.toLowerCase().includes(searchQuery);
                 return matchesType && matchesSearch;
             });
+        }
+
+        // Render release notes with group aggregation by Date
+        function renderReleases() {
+            const filteredReleases = getFilteredReleases();
 
             if (filteredReleases.length === 0) {
                 feedContainer.innerHTML = `
@@ -357,8 +374,14 @@
                             <div class="release-body font-safe">
                                 ${release.html}
                             </div>
-                            <div class="release-item-footer">
-                                <button class="g-share-btn" onclick="directTweet(event, '${release.id}')">
+                            <div class="release-item-footer" style="display: flex; gap: 16px; justify-content: flex-end;">
+                                <button class="g-share-btn" onclick="copyReleaseText(event, '${release.id}')" title="Copy plain text to clipboard">
+                                    <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3"></path>
+                                    </svg>
+                                    <span>Copy Text</span>
+                                </button>
+                                <button class="g-share-btn" onclick="directTweet(event, '${release.id}')" title="Share directly to 𝕏">
                                     <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
                                         <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/>
                                     </svg>
@@ -448,6 +471,67 @@
             const tweetText = `${prefix}${bodyText}${suffix}`;
             const tweetUrl = `https://twitter.com/intent/tweet?text=${encodeURIComponent(tweetText)}`;
             window.open(tweetUrl, '_blank');
+        }
+
+        // Direct Clipboard Copy on Card
+        function copyReleaseText(event, releaseId) {
+            event.stopPropagation();
+            const release = allReleases.find(r => r.id === releaseId);
+            if (!release) return;
+            
+            navigator.clipboard.writeText(release.full_text).then(() => {
+                showToast("Copied to clipboard!");
+            }).catch(err => {
+                const tempTextArea = document.createElement("textarea");
+                tempTextArea.value = release.full_text;
+                document.body.appendChild(tempTextArea);
+                tempTextArea.select();
+                try {
+                    document.execCommand("copy");
+                    showToast("Copied to clipboard!");
+                } catch (e) {
+                    showToast("Failed to copy text");
+                }
+                document.body.removeChild(tempTextArea);
+            });
+        }
+
+        // Export active filtered releases to CSV
+        function exportToCSV() {
+            const filtered = getFilteredReleases();
+            if (filtered.length === 0) {
+                showToast("No data to export");
+                return;
+            }
+
+            const escapeCSV = (text) => {
+                if (!text) return '""';
+                return '"' + text.replace(/"/g, '""') + '"';
+            };
+
+            const headers = ["Date", "Type", "Link", "Content"];
+            const csvRows = [headers.map(escapeCSV).join(",")];
+
+            filtered.forEach(release => {
+                const row = [
+                    release.date,
+                    release.type,
+                    release.link,
+                    release.full_text
+                ];
+                csvRows.push(row.map(escapeCSV).join(","));
+            });
+
+            const blob = new Blob([csvRows.join("\n")], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement("a");
+            link.setAttribute("href", url);
+            link.setAttribute("download", `bigquery_releases_${activeTypeFilter}_${new Date().toISOString().slice(0, 10)}.csv`);
+            link.style.visibility = 'hidden';
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            showToast("CSV exported successfully!");
         }
 
         // Character counter update
